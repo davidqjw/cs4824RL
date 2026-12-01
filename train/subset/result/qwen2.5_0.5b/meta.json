@@ -1,0 +1,8 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "k": 32,
+  "seed": 3,
+  "temperature": 1.0,
+  "max_tokens": 1024,
+  "pool_sha256": "3af3a3058176b72aa70433e8eb116cc057f5b103b56d543601e1b809454a99d6"
+}
