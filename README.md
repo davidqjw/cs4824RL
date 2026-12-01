@@ -3,8 +3,8 @@
 ## Method
 
 RLOO fine-tuning (TRL, LoRA) of Qwen2.5-Coder-Instruct on EffiBench (`DONG19/EffiBench`,
-split=train). The reward F(C, G) scores both correctness and code efficiency, where
-efficiency is measured in CPU instructions (cirron / perf_event_open).
+split=train). The reward scores both correctness and code efficiency, where efficiency
+is measured in CPU instructions (cirron / perf_event_open).
 
 ## Training
 
@@ -19,7 +19,7 @@ Each model size is trained on two datasets:
 |---|---|
 | Geometry | K=64, per_device=8, grad_accum=16 |
 | Optimizer | lr=3e-6 (constant), beta=0, max_grad_norm=20, seed=3 |
-| Reward | F(C, G), reference_bonus=0 |
+| Reward | pass: $R = 1 + \frac{C - C_{\min}}{C_{\max} - C_{\min}}$, $C = -\ln(\text{CPU instructions})$, min/max over passing samples of the same problem; fail: $0$ (wrong / timeout / error), $-0.5$ (no `class Solution`), $-1.5$ (syntax error) |
 | Candidate timeout | 60 s |
 | Steps | 2 epochs, 2 problems/step |
 
