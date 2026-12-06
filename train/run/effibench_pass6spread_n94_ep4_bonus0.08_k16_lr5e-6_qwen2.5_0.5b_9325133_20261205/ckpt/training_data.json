@@ -1,0 +1,577 @@
+{
+  "reward_mode": "tiered",
+  "reference_bonus": 0.08,
+  "keep_all": false,
+  "dataset": "DONG19/EffiBench",
+  "split": "train",
+  "dataset_fingerprint": "e54b85b479a4e050",
+  "validation": "static_only",
+  "source_count": 1000,
+  "reward_usable_count": 884,
+  "eligible_count_after_selection": 94,
+  "selected_count": 94,
+  "problem_ids": [
+    "3",
+    "26",
+    "28",
+    "55",
+    "56",
+    "62",
+    "69",
+    "74",
+    "80",
+    "81",
+    "87",
+    "113",
+    "118",
+    "121",
+    "127",
+    "144",
+    "151",
+    "153",
+    "154",
+    "164",
+    "187",
+    "191",
+    "202",
+    "209",
+    "217",
+    "229",
+    "242",
+    "252",
+    "322",
+    "342",
+    "349",
+    "367",
+    "371",
+    "403",
+    "408",
+    "413",
+    "414",
+    "433",
+    "461",
+    "509",
+    "532",
+    "561",
+    "693",
+    "713",
+    "718",
+    "841",
+    "844",
+    "860",
+    "862",
+    "869",
+    "875",
+    "912",
+    "925",
+    "945",
+    "977",
+    "1013",
+    "1035",
+    "1051",
+    "1064",
+    "1150",
+    "1213",
+    "1233",
+    "1342",
+    "1356",
+    "1365",
+    "1442",
+    "1460",
+    "1491",
+    "1502",
+    "1546",
+    "1636",
+    "1657",
+    "1684",
+    "1768",
+    "1813",
+    "1846",
+    "1963",
+    "2007",
+    "2037",
+    "2059",
+    "2089",
+    "2100",
+    "2206",
+    "2367",
+    "2441",
+    "2537",
+    "2540",
+    "2577",
+    "2784",
+    "2789",
+    "2835",
+    "2857",
+    "2860",
+    "2958"
+  ],
+  "excluded_problems": {
+    "31": {
+      "stage": "sandbox",
+      "reason": "Test script never calls solution/self; unsupported or incomplete test"
+    },
+    "75": {
+      "stage": "sandbox",
+      "reason": "Test script never calls solution/self; unsupported or incomplete test"
+    },
+    "82": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "100": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "101": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "103": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "104": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "107": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "111": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "116": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "124": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "126": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 61)"
+    },
+    "129": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "141": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "189": {
+      "stage": "sandbox",
+      "reason": "Test script never calls solution/self; unsupported or incomplete test"
+    },
+    "207": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "219": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "226": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "235": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "250": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (runtime_error: AttributeError)."
+    },
+    "285": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "295": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "301": {
+      "stage": "sandbox",
+      "reason": "Invalid test semantics: any output order is allowed, but stored tests compare lists with ==; canonical set-to-list order is unstable."
+    },
+    "314": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "333": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "344": {
+      "stage": "sandbox",
+      "reason": "Invalid test semantics: reverseString must mutate the input in place, but stored tests compare the return value to the unchanged input."
+    },
+    "388": {
+      "stage": "sandbox",
+      "reason": "unterminated string literal (detected at line 1) (effibench_tests.py, line 1)"
+    },
+    "399": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "424": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "437": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "501": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "515": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 2)"
+    },
+    "530": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "543": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "549": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "553": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "572": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "639": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 28)"
+    },
+    "647": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "662": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "663": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "669": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 2)"
+    },
+    "671": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "687": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "698": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (runtime_error: TypeError)."
+    },
+    "720": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "821": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "832": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "838": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 2)"
+    },
+    "842": {
+      "stage": "sandbox",
+      "reason": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers (effibench_tests.py, line 17)"
+    },
+    "872": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "876": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "904": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "917": {
+      "stage": "sandbox",
+      "reason": "invalid decimal literal (effibench_tests.py, line 4)"
+    },
+    "936": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "958": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "965": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "968": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "971": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "979": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "981": {
+      "stage": "sandbox",
+      "reason": "Test script never calls solution/self; unsupported or incomplete test"
+    },
+    "984": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "987": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1022": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1025": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "1030": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (runtime_error: TypeError)."
+    },
+    "1034": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (runtime_error: TypeError)."
+    },
+    "1038": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1053": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "1058": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "1120": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1123": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1156": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "1220": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (runtime_error: AttributeError)."
+    },
+    "1256": {
+      "stage": "sandbox",
+      "reason": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers (effibench_tests.py, line 2)"
+    },
+    "1257": {
+      "stage": "sandbox",
+      "reason": "invalid syntax. Perhaps you forgot a comma? (effibench_tests.py, line 1)"
+    },
+    "1286": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "1305": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (runtime_error: AttributeError)."
+    },
+    "1315": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1325": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1332": {
+      "stage": "sandbox",
+      "reason": "invalid syntax. Perhaps you forgot a comma? (effibench_tests.py, line 1)"
+    },
+    "1406": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "1430": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1457": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1469": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1477": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "1489": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "1530": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1541": {
+      "stage": "sandbox",
+      "reason": "unmatched ')' (effibench_tests.py, line 1)"
+    },
+    "1559": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "1612": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 2)"
+    },
+    "1644": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1658": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "1663": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "1676": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1721": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "1842": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/98 tests (runtime_error: TypeError)."
+    },
+    "1849": {
+      "stage": "sandbox",
+      "reason": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers (effibench_tests.py, line 5)"
+    },
+    "1871": {
+      "stage": "sandbox",
+      "reason": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers (effibench_tests.py, line 5)"
+    },
+    "1888": {
+      "stage": "sandbox",
+      "reason": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers (effibench_tests.py, line 1)"
+    },
+    "1985": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "2080": {
+      "stage": "sandbox",
+      "reason": "Test script never calls solution/self; unsupported or incomplete test"
+    },
+    "2096": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "2108": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 2)"
+    },
+    "2331": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    },
+    "2375": {
+      "stage": "sandbox",
+      "reason": "Invalid test semantics: tests include length-9 patterns (constraint is <= 8) expecting the string 'None', which rewards special-casing."
+    },
+    "2397": {
+      "stage": "sandbox",
+      "reason": "invalid syntax. Maybe you meant '==' or ':=' instead of '='? (effibench_tests.py, line 1)"
+    },
+    "2561": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "2606": {
+      "stage": "sandbox",
+      "reason": "invalid syntax. Perhaps you forgot a comma? (effibench_tests.py, line 1)"
+    },
+    "2663": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/98 tests (sandbox_error: NameError)."
+    },
+    "2707": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (sandbox_error: NameError)."
+    },
+    "2780": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "2847": {
+      "stage": "sandbox",
+      "reason": "Canonical solution passes 0/100 tests (wrong_answer: AssertionError)."
+    },
+    "2867": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "2930": {
+      "stage": "sandbox",
+      "reason": "EffiBench test_case is empty"
+    },
+    "2936": {
+      "stage": "sandbox",
+      "reason": "invalid syntax (effibench_tests.py, line 1)"
+    }
+  },
+  "unavailable_requested_ids": [],
+  "prompt_sha256": "841f22b8985581b8bc8db67d7258b99e774dcb57d25fedb54e612912e981dd40"
+}

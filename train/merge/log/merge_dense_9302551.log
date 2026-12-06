@@ -1,0 +1,12 @@
+Running "module reset". Resetting modules to system default. The following $MODULEPATH directories have been removed: None
+
+Done at: Sat Dec  5 02:34:14 EST 2026
+Job started at Sat Dec  5 02:34:14 EST 2026
+Node: tc200
+Merging train/run/effibench_groupspeed_k16_lr3e-6_qwen2.5_1.5b_9234186/ckpt/checkpoint-220 (base: Qwen/Qwen2.5-Coder-1.5B-Instruct)
+adapters: ['checkpoint-220']
+merging train/run/effibench_groupspeed_k16_lr3e-6_qwen2.5_1.5b_9234186/ckpt/checkpoint-220 -> train/run/effibench_groupspeed_k16_lr3e-6_qwen2.5_1.5b_9234186/merged/checkpoint-220
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   9%|▉         | 31/338 [00:00<00:01, 167.96it/s]Loading weights:  15%|█▌        | 52/338 [00:00<00:01, 173.34it/s]Loading weights:  21%|██        | 70/338 [00:00<00:02, 116.99it/s]Loading weights:  25%|██▌       | 86/338 [00:00<00:02, 113.11it/s]Loading weights:  30%|██▉       | 100/338 [00:00<00:02, 114.83it/s]Loading weights:  33%|███▎      | 112/338 [00:00<00:01, 114.18it/s]Loading weights:  38%|███▊      | 129/338 [00:01<00:01, 105.69it/s]Loading weights:  43%|████▎     | 147/338 [00:01<00:01, 122.64it/s]Loading weights:  49%|████▊     | 164/338 [00:01<00:01, 124.63it/s]Loading weights:  53%|█████▎    | 178/338 [00:01<00:01, 109.86it/s]Loading weights:  57%|█████▋    | 194/338 [00:01<00:01, 118.87it/s]Loading weights:  61%|██████    | 207/338 [00:01<00:01, 120.40it/s]Loading weights:  65%|██████▌   | 220/338 [00:01<00:01, 111.16it/s]Loading weights:  69%|██████▊   | 232/338 [00:01<00:01, 105.37it/s]Loading weights:  73%|███████▎  | 246/338 [00:02<00:00, 112.82it/s]Loading weights:  76%|███████▋  | 258/338 [00:02<00:00, 102.19it/s]Loading weights:  80%|███████▉  | 269/338 [00:02<00:00, 102.54it/s]Loading weights:  83%|████████▎ | 280/338 [00:02<00:00, 102.43it/s]Loading weights:  88%|████████▊ | 296/338 [00:02<00:00, 112.51it/s]Loading weights:  91%|█████████ | 308/338 [00:02<00:00, 108.70it/s]Loading weights:  96%|█████████▌| 324/338 [00:02<00:00, 108.30it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 118.77it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.10s/it]Writing model shards: 100%|██████████| 1/1 [00:09<00:00,  9.10s/it]
+done
+Job finished at Sat Dec  5 02:35:24 EST 2026

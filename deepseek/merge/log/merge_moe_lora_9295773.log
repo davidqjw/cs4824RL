@@ -1,0 +1,11 @@
+Running "module reset". Resetting modules to system default. The following $MODULEPATH directories have been removed: None
+
+Done at: Sat Dec  5 00:27:53 EST 2026
+Node: tc064  Merging deepseek/run/effibench_n880_k8_lr1e-5_moelora_top670_deepseek_v2_lite_chat_16b_9250518_20261204/ckpt/checkpoint-385  Start: Sat Dec  5 00:27:53 EST 2026
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files: 100%|██████████| 15/15 [00:00<00:00, 669.23it/s]
+rewrote model-00001-of-000004.safetensors: 531 tensors
+rewrote model-00002-of-000004.safetensors: 510 tensors
+rewrote model-00003-of-000004.safetensors: 537 tensors
+rewrote model-00004-of-000004.safetensors: 432 tensors
+merged 670 LoRA experts, router=False into deepseek/run/effibench_n880_k8_lr1e-5_moelora_top670_deepseek_v2_lite_chat_16b_9250518_20261204/merged/checkpoint-385
+Done: Sat Dec  5 00:32:09 EST 2026

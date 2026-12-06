@@ -9,7 +9,7 @@ additional backend module is needed.
 
 ## Calling EffiBench
 
-From a script which has `train_rloo/` on `sys.path`:
+From a script which has `train/src/` on `sys.path`:
 
 ```python
 from sandbox_neo import run_effibench_candidate
@@ -71,13 +71,8 @@ isolation, not a new security boundary.
 
 ## Validation
 
-From `rloo/`:
-
-```bash
-source /home/jiaweiq/rl_benchmarking/rlTrain/rloo/conda_acti.sh
-python -c 'import os, sys; print(os.environ.get("CONDA_DEFAULT_ENV"), sys.executable)'
-python -m unittest discover -s train_rloo/tests -v
-```
+The unit tests (`train_rloo/tests`) are not part of mlProj; they live in the
+original `rloo/` tree.
 
 Unit/process tests inject a fake hardware counter only in tests, including the
 Venus regression path. A real-counter smoke check was also run on local native
@@ -151,7 +146,7 @@ training eligibility; the training pool must also pass reward/sandbox checks.
 
 ## Training entrypoint
 
-`train_rloo/train_rloo_neo.py` now accepts `--dataset effibench` (default:
+`train/src/train_rloo_neo.py` now accepts `--dataset effibench` (default:
 `venus`). It selects the native dataset and prompt builder and passes the same
 dataset selection to the reward. An omitted `--reference_bonus` delegates to
 the reward defaults: Venus 0.08, EffiBench 0. A positive EffiBench bonus is
@@ -163,13 +158,13 @@ after validation so rejected rows do not consume the limit. Empty selections
 fail before model loading. RLOO receives only `prompt` and `problem_id`, with
 the latter copied from native EffiBench `problem_idx` as a string.
 
-From `rloo/`, a data-only check without model loading or GPU training is:
+From the mlProj root, a data-only check without model loading or GPU training is:
 
 ```bash
-source /home/jiaweiq/rl_benchmarking/rlTrain/rloo/conda_acti.sh
+source train/src/conda_acti.sh
 python -c 'import os, sys; print(os.environ.get("CONDA_DEFAULT_ENV"), sys.executable)'
-HF_HOME=/home/jiaweiq/hf_cache python train_rloo/train_rloo_neo.py \
-  --dataset effibench --prepare_only --output_dir training_result/effibench_check
+HF_HOME=$HOME/hf_cache python train/src/train_rloo_neo.py \
+  --dataset effibench --prepare_only --output_dir train/run/effibench_check
 ```
 
 For training, omit `--prepare_only` and supply the desired model/training

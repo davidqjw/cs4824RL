@@ -1,20 +1,4 @@
-"""Sample the untrained policy on the training pool and measure raw efficiency.
 
-No reward calculation or weight updates. Keep build_prompt shared with training.
-The old t_ori file ONLY selects training problem IDs; measurement uses every
-provided test case once, matching the all-solutions precompute run.
-
---stage all launches generation and measurement in separate processes so vLLM
-exits before CPU measurement. Outputs: completions.jsonl, measurements.jsonl,
-meta.json under --out_dir. Use --resume with the same settings after interruption;
-recorded failures are also skipped. An unfinished final JSONL line is retried.
-
-To measure saved answers with the current runner, use --stage measure
---completions_from OLD_DIR --out_dir NEW_DIR. Generation settings and problem
-IDs come from OLD_DIR; its files are read-only. NEW_DIR receives an exact copy
-of the completions, new measurement metadata, and new measurements. Resume with
-the same command plus --resume. No model is loaded for this mode.
-"""
 
 import argparse
 import ast
@@ -36,7 +20,7 @@ import typing
 
 _PILOT_ROOT = Path(__file__).resolve().parent
 _ROOT = _PILOT_ROOT.parent
-sys.path.insert(0, str(_ROOT / "train_rloo"))
+sys.path.insert(0, str(_ROOT))
 
 from datasets import load_dataset
 import sandbox_neo
@@ -210,18 +194,46 @@ def _effibench_starter_code(canonical_solution, test_case):
     return "\n".join(imports) + "\n\n" + code if imports else code
 
 
-def build_effibench_prompt(row):
+def build_effibench_prompt(row, fallback=False):
     """Build shared chat messages from one native DONG19/EffiBench row.
 
     canonical_solution supplies signatures only, not a performance reference.
     The existing default/legacy prompt templates remain shared with Venus.
+    fallback=True uses _effibench_fallback_starter when tests give no entry.
     """
     try:
         question = _effibench_question(row)
-        starter = _effibench_starter_code(row.get("canonical_solution"), row.get("test_case"))
+        try:
+            starter = _effibench_starter_code(row.get("canonical_solution"), row.get("test_case"))
+        except (SyntaxError, ValueError, TypeError):
+            if not fallback:
+                raise
+            starter = _effibench_fallback_starter(row.get("canonical_solution"))
     except (SyntaxError, ValueError, TypeError) as exc:
         raise ValueError(f"EffiBench problem {row.get('problem_idx', '?')}: {exc}") from exc
     return build_prompt(question, starter)
+
+
+def _effibench_fallback_starter(canonical_solution):
+    """Signatures of the last Solution class's public methods, else a bare class."""
+    try:
+        tree = ast.parse(canonical_solution or "", filename="effibench_canonical.py")
+    except SyntaxError:
+        return "class Solution:\n    pass"
+    classes = [node for node in tree.body
+               if isinstance(node, ast.ClassDef) and node.name == "Solution"]
+    methods = [node for node in (classes[-1].body if classes else [])
+               if isinstance(node, ast.FunctionDef) and not node.name.startswith("_")]
+    if not methods:
+        return "class Solution:\n    pass"
+    for method in methods:
+        method.body = [ast.Pass()]
+        method.decorator_list = []
+        method.type_comment = None
+    skeleton = ast.ClassDef(name="Solution", bases=[], keywords=[],
+                            body=methods, decorator_list=[])
+    code = ast.unparse(ast.fix_missing_locations(skeleton))
+    return "from __future__ import annotations\n\n" + code
 
 
 

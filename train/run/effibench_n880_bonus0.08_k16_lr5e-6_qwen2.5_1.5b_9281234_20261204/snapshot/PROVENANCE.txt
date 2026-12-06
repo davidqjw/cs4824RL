@@ -1,0 +1,18 @@
+snapshot taken: Fri Dec  4 19:26:44 EST 2026
+node: tc-dgx010
+slurm job: 9281234
+resume: no
+base model: Qwen/Qwen2.5-Coder-1.5B-Instruct (dense)
+dataset: DONG19/EffiBench, split=train; HF_HOME=/home/jiaweiq/hf_cache
+problem set: full eligible pool (no --limit or --problem_ids)
+pool, exclusions and prompt hash: train/run/effibench_n880_bonus0.08_k16_lr5e-6_qwen2.5_1.5b_9281234_20261204/ckpt/training_data.json
+efficiency metric: CPU instructions (cirron/perf_event_open)
+reward: F(C,G) + reference_bonus * 1[i_gen < i_ori], reference_bonus=0.08
+t_ori file: train/reference/effibench_canonical_instr_n880.json  md5 807095f2184981c2d16f20a873b79df3
+candidate timeout: 60s fixed for all problems (reward_neo.TIMEOUT_S)
+geometry: K=16, per_device=8, grad_accum=16
+reward_workers=28
+gradient_checkpointing=1
+lr: 5e-6 (constant), beta=0, max_grad_norm=20, seed=3
+max_steps=220 (overrides epochs=1), save_steps=55
+torch=2.11.0; transformers=5.12.1; trl=1.9.2; peft=0.20.0; vllm=0.23.0; cirron=0.4

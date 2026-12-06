@@ -8,9 +8,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_ROOT))
-sys.path.insert(0, str(_ROOT / "train_rloo"))
+_SRC = Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(_SRC))
 
 from pilot.pilot_sample import build_effibench_prompt
 from reward_neo import RewardContext
@@ -155,7 +154,7 @@ def _measure(args, ctx, rows, out):
                 print(f"measure: {i}/{len(todo)}", flush=True)
 
 
-# Keep problems with >= min_pass passing answers.
+# Keep problems whose passing-answer count lies in [min_pass, max_pass].
 def _select(args, rows, out):
     measurements = _read_jsonl(out / "measurements.jsonl")
     pool = [row["problem_id"] for row in rows]
@@ -168,12 +167,15 @@ def _select(args, rows, out):
                 raise SystemExit(f"problem {pid} answer {k} not measured; rerun --stage measure")
             statuses[rec["status"]] += 1
             n_pass[pid] += rec["status"] == "ok"
-    keep = [pid for pid in pool if n_pass[pid] >= args.min_pass]
+    max_pass = args.k if args.max_pass is None else args.max_pass
+    keep = [pid for pid in pool if args.min_pass <= n_pass[pid] <= max_pass]
+    rule = (f">= {args.min_pass} of {args.k} answers pass" if max_pass >= args.k
+            else f"{args.min_pass}-{max_pass} of {args.k} answers pass")
     (out / "per_problem_pass.json").write_text(json.dumps(n_pass, indent=2) + "\n")
     (out / "subset_pass.json").write_text(json.dumps(
         {"model": args.model, "k": args.k, "seed": args.seed,
-         "min_pass": args.min_pass, "n_pool": len(pool),
-         "rule": f">= {args.min_pass} of {args.k} answers pass",
+         "min_pass": args.min_pass, "max_pass": max_pass, "n_pool": len(pool),
+         "rule": rule,
          "n_selected": len(keep), "problem_ids": keep}, indent=2) + "\n")
     bins = Counter("0" if n == 0 else "all" if n == args.k else
                    "1-3" if n <= 3 else f"4-{args.k - 1}" for n in n_pass.values())
@@ -201,6 +203,7 @@ def _parse_args():
     p.add_argument("--batch_size", type=int, default=64)
     p.add_argument("--workers", type=int, default=28)
     p.add_argument("--min_pass", type=int, default=1)
+    p.add_argument("--max_pass", type=int, default=None)
     return p.parse_args()
 
 

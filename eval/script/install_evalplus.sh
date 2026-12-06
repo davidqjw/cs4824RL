@@ -5,7 +5,11 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=1-04:00:00
-#SBATCH --output=install_evalplus_%j.log
+#SBATCH --output=eval/log/install_evalplus_%j.log
+
+# Run from the mlProj root; Slurm starts the job in the submit directory.
+cd "${SLURM_SUBMIT_DIR:-$PWD}" || exit 1
+[ -f eval/script/install_evalplus.sh ] || { echo "Submit from the mlProj root: sbatch eval/script/install_evalplus.sh (cwd: $PWD)"; exit 1; }
 
 module reset
 module load Miniforge3

@@ -1,0 +1,61 @@
+Running "module reset". Resetting modules to system default. The following $MODULEPATH directories have been removed: None
+
+Done at: Sat Dec  5 21:52:43 EST 2026
+Conda: rloo_env Python: /home/jiaweiq/.conda/envs/rloo_env/bin/python
+Job started at Sat Dec  5 21:52:44 EST 2026
+Node: tc-dgx009  CUDA_HOME=/apps/common/software/CUDA/13.0.2
+Run dir: train/run/effibench_pass6spread_n94_ep4_bonus0.08_k16_lr5e-6_qwen2.5_0.5b_9325133_20261205  resume: no
+NVIDIA A100-SXM4-80GB, 81920 MiB
+snapshot taken: Sat Dec  5 21:52:44 EST 2026
+node: tc-dgx009
+slurm job: 9325133
+resume: no
+base model: Qwen/Qwen2.5-Coder-0.5B-Instruct (dense)
+dataset: DONG19/EffiBench, split=train; HF_HOME=/home/jiaweiq/hf_cache
+problem set: --problem_ids train/subset/result/qwen2.5_0.5b/pass6_k32_spread0.223_n94/subset_pass.json (n=94)
+pool, exclusions and prompt hash: train/run/effibench_pass6spread_n94_ep4_bonus0.08_k16_lr5e-6_qwen2.5_0.5b_9325133_20261205/ckpt/training_data.json
+efficiency metric: CPU instructions (cirron/perf_event_open)
+reward: F(C,G) + reference_bonus * 1[i_gen < i_ori], reference_bonus=0.08
+t_ori file: train/reference/effibench_canonical_instr_n880.json  md5 807095f2184981c2d16f20a873b79df3
+candidate timeout: 60s fixed for all problems (reward_neo.TIMEOUT_S)
+geometry: K=16, per_device=8, grad_accum=16
+reward_workers=28
+gradient_checkpointing=1
+lr: 5e-6 (constant), beta=0, max_grad_norm=20, seed=3
+max_steps=44 (overrides epochs=4), save_steps=11
+torch=2.11.0; transformers=5.12.1; trl=1.9.2; peft=0.20.0; vllm=0.23.0; cirron=0.4
+=============== EFFIBENCH TRAINING: 44 steps ===============
+dataset=DONG19/EffiBench, reward_usable=884, selected=94, excluded=116 (static checks)
+Training data report: train/run/effibench_pass6spread_n94_ep4_bonus0.08_k16_lr5e-6_qwen2.5_0.5b_9325133_20261205/ckpt/training_data.json
+dataset=DONG19/EffiBench, reward_mode=tiered, reference_bonus=0.08
+train problems: 94, K=16, 128 completions/update = 8 problems/step, normalize_advantages=False, lr=5e-06, max_grad_norm=20.0, lora_dropout=0.0, epochs=4.0
+base model: Qwen/Qwen2.5-Coder-0.5B-Instruct, enable_thinking=False
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:45,  1.74it/s]Loading weights:   6%|▌         | 17/290 [00:00<00:08, 33.07it/s]Loading weights:   9%|▉         | 27/290 [00:00<00:06, 38.05it/s]Loading weights:  13%|█▎        | 39/290 [00:01<00:05, 44.11it/s]Loading weights:  16%|█▌        | 46/290 [00:01<00:06, 37.24it/s]Loading weights:  18%|█▊        | 52/290 [00:01<00:07, 31.75it/s]Loading weights:  22%|██▏       | 63/290 [00:01<00:05, 40.50it/s]Loading weights:  24%|██▍       | 69/290 [00:01<00:05, 38.27it/s]Loading weights:  26%|██▌       | 75/290 [00:02<00:05, 41.66it/s]Loading weights:  28%|██▊       | 80/290 [00:02<00:06, 32.76it/s]Loading weights:  30%|██▉       | 86/290 [00:02<00:06, 30.03it/s]Loading weights:  31%|███       | 90/290 [00:02<00:06, 29.86it/s]Loading weights:  34%|███▍      | 99/290 [00:02<00:05, 35.87it/s]Loading weights:  36%|███▌      | 103/290 [00:03<00:06, 27.89it/s]Loading weights:  38%|███▊      | 111/290 [00:03<00:04, 36.48it/s]Loading weights:  40%|████      | 116/290 [00:03<00:05, 33.48it/s]Loading weights:  47%|████▋     | 135/290 [00:03<00:02, 61.61it/s]Loading weights:  54%|█████▍    | 157/290 [00:03<00:01, 94.69it/s]Loading weights:  59%|█████▉    | 172/290 [00:03<00:01, 106.00it/s]Loading weights:  67%|██████▋   | 195/290 [00:03<00:00, 132.57it/s]Loading weights:  76%|███████▌  | 221/290 [00:04<00:00, 161.51it/s]Loading weights:  84%|████████▍ | 244/290 [00:04<00:00, 171.66it/s]Loading weights:  92%|█████████▏| 268/290 [00:04<00:00, 179.59it/s]Loading weights: 100%|██████████| 290/290 [00:04<00:00, 67.12it/s] 
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  2.98it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  2.97it/s]
+
+Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  14%|█▍        | 5/35 [00:00<00:00, 39.29it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  26%|██▌       | 9/35 [00:00<00:00, 39.48it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  37%|███▋      | 13/35 [00:00<00:00, 37.58it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  49%|████▊     | 17/35 [00:00<00:00, 37.06it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  63%|██████▎   | 22/35 [00:00<00:00, 38.56it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  74%|███████▍  | 26/35 [00:00<00:00, 37.24it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  86%|████████▌ | 30/35 [00:00<00:00, 36.23it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  97%|█████████▋| 34/35 [00:00<00:00, 36.11it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 35/35 [00:01<00:00, 34.45it/s]
+Capturing CUDA graphs (decode, FULL):   0%|          | 0/19 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):  26%|██▋       | 5/19 [00:00<00:00, 41.38it/s]Capturing CUDA graphs (decode, FULL):  53%|█████▎    | 10/19 [00:00<00:00, 41.16it/s]Capturing CUDA graphs (decode, FULL):  79%|███████▉  | 15/19 [00:00<00:00, 41.14it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 19/19 [00:00<00:00, 41.40it/s]
+lora scope (adapted base weights per target):
+  q_proj: 48 (expected 48)
+  k_proj: 48 (expected 48)
+  v_proj: 48 (expected 48)
+  o_proj: 24 (expected 24)
+  gate_proj: 24 (expected 24)
+  up_proj: 24 (expected 24)
+  down_proj: 24 (expected 24)
+  total: 240 of 626 parameters
+trainable params: 17,596,416 / 511,629,184 (3.4393%); verified frozen: embed_tokens., lm_head.
+[transformers] The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+  0%|          | 0/44 [00:00<?, ?it/s][reward] call=1 n=128 pass_rate=0.4375 n_groups=8 n_groups_lt2_scorable=0 n_groups_lt2_passing=0 group_spread_p50=1.0066 c_mean_pass_only=-15.2696 n_pass=56 n_test_error=56 n_no_entity=4 n_format=12 n_infra=0 scored_per_group=[16, 16, 16, 16, 16, 16, 16, 16] passing_per_group=[4, 4, 5, 6, 6, 9, 10, 12]
+  2%|▏         | 1/44 [01:24<1:00:41, 84.68s/it]                                                {'loss': '-3.367e-07', 'grad_norm': '36.14', 'learning_rate': '5e-06', 'num_tokens': '8.206e+04', 'completions/mean_length': '135.7', 'completions/min_length': '13', 'completions/max_length': '772', 'completions/clipped_ratio': '0', 'completions/mean_terminated_length': '135.7', 'completions/min_terminated_length': '13', 'completions/max_terminated_length': '772', 'rewards/speedup_reward/mean': '0.4803', 'rewards/speedup_reward/std': '1', 'reward': '0.4803', 'reward_std': '1', 'frac_reward_zero_std': '0', 'entropy': '0.5392', 'clip_ratio/low_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/high_max': '0', 'clip_ratio/region_mean': '0', 'step_time': '83.41', 'epoch': '0.09091'}
+  2%|▏         | 1/44 [01:24<1:00:41, 84.68s/it][reward] call=2 n=128 pass_rate=0.3906 n_groups=8 n_groups_lt2_scorable=0 n_groups_lt2_passing=0 group_spread_p50=1.0967 c_mean_pass_only=-14.7343 n_pass=50 n_test_error=59 n_no_entity=9 n_format=10 n_infra=0 scored_per_group=[16, 16, 16, 16, 16, 16, 16, 16] passing_per_group=[2, 5, 5, 5, 6, 7, 7, 13]
+  5%|▍         | 2/44 [02:45<57:30, 82.14s/it]                                                {'loss': '-6.333e-08', 'grad_norm': '26.87', 'learning_rate': '5e-06', 'num_tokens': '1.646e+05', 'completions/mean_length': '142.7', 'completions/min_length': '5', 'completions/max_length': '689', 'completions/clipped_ratio': '0', 'completions/mean_terminated_length': '142.7', 'completions/min_terminated_length': '5', 'completions/max_terminated_length': '689', 'rewards/speedup_reward/mean': '0.4097', 'rewards/speedup_reward/std': '0.9475', 'reward': '0.4097', 'reward_std': '0.9475', 'frac_reward_zero_std': '0', 'entropy': '0.4162', 'clip_ratio/low_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/high_max': '0', 'clip_ratio/region_mean': '0', 'step_time': '79.08', 'epoch': '0.1818'}
+  5%|▍         | 2/44 [02:45<57:30, 82.14s/it][reward] call=3 n=128 pass_rate=0.3594 n_groups=8 n_groups_lt2_scorable=0 n_groups_lt2_passing=0 group_spread_p50=0.5653 c_mean_pass_only=-14.5058 n_pass=46 n_test_error=65 n_no_entity=7 n_format=10 n_infra=0 scored_per_group=[16, 16, 16, 16, 16, 16, 16, 16] passing_per_group=[3, 3, 4, 5, 5, 7, 7, 12]
+  7%|▋         | 3/44 [04:12<57:47, 84.57s/it]                                              {'loss': '-3.725e-09', 'grad_norm': '36.52', 'learning_rate': '5e-06', 'num_tokens': '2.39e+05', 'completions/mean_length': '177.1', 'completions/min_length': '25', 'completions/max_length': '1024', 'completions/clipped_ratio': '0.007812', 'completions/mean_terminated_length': '170.4', 'completions/min_terminated_length': '25', 'completions/max_terminated_length': '884', 'rewards/speedup_reward/mean': '0.3651', 'rewards/speedup_reward/std': '0.9043', 'reward': '0.3651', 'reward_std': '0.9043', 'frac_reward_zero_std': '0', 'entropy': '0.5127', 'clip_ratio/low_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/high_max': '0', 'clip_ratio/region_mean': '0', 'step_time': '86.18', 'epoch': '0.2727'}
+  7%|▋         | 3/44 [04:12<57:47, 84.57s/it][reward] call=4 n=128 pass_rate=0.5547 n_groups=8 n_groups_lt2_scorable=0 n_groups_lt2_passing=0 group_spread_p50=1.2977 c_mean_pass_only=-13.3218 n_pass=71 n_test_error=39 n_no_entity=7 n_format=11 n_infra=0 scored_per_group=[16, 16, 16, 16, 16, 16, 16, 16] passing_per_group=[5, 6, 8, 8, 9, 9, 13, 13]
+  9%|▉         | 4/44 [05:28<54:05, 81.14s/it]                                              {'loss': '1.49e-08', 'grad_norm': '32.55', 'learning_rate': '5e-06', 'num_tokens': '2.939e+05', 'completions/mean_length': '92.83', 'completions/min_length': '20', 'completions/max_length': '504', 'completions/clipped_ratio': '0', 'completions/mean_terminated_length': '92.83', 'completions/min_terminated_length': '20', 'completions/max_terminated_length': '504', 'rewards/speedup_reward/mean': '0.6673', 'rewards/speedup_reward/std': '1.036', 'reward': '0.6673', 'reward_std': '1.036', 'frac_reward_zero_std': '0', 'entropy': '0.3848', 'clip_ratio/low_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/high_max': '0', 'clip_ratio/region_mean': '0', 'step_time': '75.07', 'epoch': '0.3636'}
+  9%|▉         | 4/44 [05:28<54:05, 81.14s/it][reward] call=5 n=128 pass_rate=0.3281 n_groups=8 n_groups_lt2_scorable=0 n_groups_lt2_passing=1 group_spread_p50=0.7834 c_mean_pass_only=-15.0877 n_pass=42 n_test_error=63 n_no_entity=11 n_format=12 n_infra=0 scored_per_group=[16, 16, 16, 16, 16, 16, 16, 16] passing_per_group=[0, 4, 5, 6, 6, 7, 7, 7]
+ 11%|█▏        | 5/44 [06:55<54:09, 83.32s/it]                                              {'loss': '3.725e-09', 'grad_norm': '35.15', 'learning_rate': '5e-06', 'num_tokens': '3.683e+05', 'completions/mean_length': '142.2', 'completions/min_length': '30', 'completions/max_length': '1024', 'completions/clipped_ratio': '0.007812', 'completions/mean_terminated_length': '135.2', 'completions/min_terminated_length': '30', 'completions/max_terminated_length': '595', 'rewards/speedup_reward/mean': '0.3115', 'rewards/speedup_reward/std': '0.9705', 'reward': '0.3115', 'reward_std': '0.9705', 'frac_reward_zero_std': '0', 'entropy': '0.4872', 'clip_ratio/low_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/high_max': '0', 'clip_ratio/region_mean': '0', 'step_time': '85.87', 'epoch': '0.4545'}
+ 11%|█▏        | 5/44 [06:55<54:09, 83.32s/it]

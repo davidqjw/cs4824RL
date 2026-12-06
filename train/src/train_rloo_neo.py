@@ -4,7 +4,7 @@ Dense sibling of train_rloo.py (DeepSeek-Coder-V2-Lite MoE); every MoE-only
 guard is dropped. Defaults were measured on the MoE base or under the old
 wall-clock metric, none re-measured under the instruction metric.
 
-Dry run (from rloo/): python train_rloo/train_rloo_neo.py --limit 20 --max_steps 10 --output_dir ckpt_dry
+Dry run (from mlProj/): python train/src/train_rloo_neo.py --limit 20 --max_steps 10 --output_dir ckpt_dry
 """
 
 import argparse
@@ -14,9 +14,8 @@ import json
 from pathlib import Path
 import sys
 
-# Prompt and gradient helpers live in the parent rloo directory;
-# reward and sandbox modules live alongside this script.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Prompt, gradient, reward and sandbox modules all live in train/src.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import torch
 from datasets import Dataset, load_dataset
@@ -31,7 +30,6 @@ from reward_neo import (
     _PENALTY_FORMAT,
     _PENALTY_NO_ENTITY,
     _PENALTY_TEST_ERROR,
-    _REFERENCE_BONUS,
     _S_MAX_CAP,
     _S_MIN,
     _SPEED_SCALE,
@@ -264,7 +262,7 @@ def _build_venus_rows(rows, usable, excluded):
     ]
 
 
-def _build_effibench_rows(rows, usable, excluded):
+def _build_effibench_rows(rows, usable, excluded, fallback=False):
     """Consume native rows; only the Trainer/reward ID column is shared."""
     result = []
     for row in rows:
@@ -272,7 +270,7 @@ def _build_effibench_rows(rows, usable, excluded):
         if pid not in usable:
             continue
         try:
-            prompt = build_effibench_prompt(row)
+            prompt = build_effibench_prompt(row, fallback=fallback)
         except ValueError as exc:
             excluded[pid] = {"stage": "prompt", "reason": str(exc)[:500]}
             continue
@@ -302,7 +300,10 @@ def _build_dataset(limit, ctx, problem_ids="", *, report=None):
                 for pid, reason in ctx.excluded_problems.items()}
     native = load_dataset(ctx.dataset, split=ctx.split)
     builders = {"venus": _build_venus_rows, "effibench": _build_effibench_rows}
-    rows = builders[ctx.kind](native, usable, excluded)
+    if ctx.kind == "effibench":
+        rows = _build_effibench_rows(native, usable, excluded, fallback=ctx.keep_all)
+    else:
+        rows = builders[ctx.kind](native, usable, excluded)
     eligible = {row["problem_id"] for row in rows}
     missing = sorted(wanted - eligible) if wanted is not None else []
     if missing:
@@ -408,6 +409,8 @@ def _parse_args(argv=None):
     # Ordering is what matters: format < no_entity < test_error < s_min.
     p.add_argument("--s_min", type=float, default=_S_MIN)
     p.add_argument("--s_max_cap", type=float, default=_S_MAX_CAP)
+    # tiered: F(C,G) + reference bonus; groupspeed: fail 0, pass 1 + 0.1 * min-max group speed (1 / wall time).
+    p.add_argument("--reward_mode", choices=("tiered", "groupspeed"), default="tiered")
     p.add_argument("--reference_bonus", type=float, default=None,
                    help="reference bonus: defaults to 0.08 for Venus, 0 for EffiBench")
     p.add_argument("--penalty_test_error", type=float,
@@ -438,6 +441,8 @@ def _parse_args(argv=None):
     p.add_argument("--limit", type=int, default=0, help="first N problems (dry run)")
     p.add_argument("--problem_ids", default="",
                    help="select_candidates.py json; train only on those ids")
+    p.add_argument("--keep_all", type=int, default=0, choices=[0, 1],
+                   help="1: train on every EffiBench row; no audited/static exclusions, fallback prompts")
     p.add_argument("--epochs", type=float, default=1.0)
     # Per generation batch, not per group. Turning it off does not restore
     # "weak step, small update": max_grad_norm is the real knob.
@@ -461,8 +466,6 @@ def _parse_args(argv=None):
     args = p.parse_args(argv)
     if args.limit < 0:
         p.error("--limit must be nonnegative")
-    if args.dataset == "effibench" and args.reference_bonus not in (None, 0):
-        p.error("EffiBench requires --reference_bonus 0")
     return args
 
 
@@ -476,7 +479,8 @@ def _make_training_reward(args, call_start=0):
         penalty_test_error=args.penalty_test_error,
         penalty_no_entity=args.penalty_no_entity,
         penalty_format=args.penalty_format, reference_bonus=args.reference_bonus,
-        call_start=call_start)
+        call_start=call_start, keep_all=bool(args.keep_all),
+        reward_mode=args.reward_mode)
 
 
 def main():
@@ -485,12 +489,17 @@ def main():
     if args.resume:
         print(f"resume: checkpoint step {_call_start}, reward call index continues from it", flush=True)
     reward_fn = _make_training_reward(args, _call_start)
-    if args.reference_bonus is None:
-        args.reference_bonus = _REFERENCE_BONUS if reward_fn.ctx.kind == "venus" else 0.0
-    report = {"reference_bonus": args.reference_bonus}
+    args.reference_bonus = reward_fn.reference_bonus
+    report = {"reward_mode": args.reward_mode,
+              "reference_bonus": args.reference_bonus,
+              "keep_all": bool(args.keep_all)}
     ds = _build_dataset(args.limit, reward_fn.ctx, args.problem_ids, report=report)
+    _missing = sorted(set(ds["problem_id"]) - set(reward_fn.ctx.records)) if args.reference_bonus else []
+    if _missing:
+        raise ValueError(f"{len(_missing)} training problems have no reference in {args.t_ori}, e.g. {_missing[:5]}")
     _save_training_data_report(args.output_dir, report, args.resume)
-    print(f"dataset={reward_fn.ctx.dataset}, reference_bonus={args.reference_bonus}", flush=True)
+    print(f"dataset={reward_fn.ctx.dataset}, reward_mode={args.reward_mode}, "
+          f"reference_bonus={args.reference_bonus}", flush=True)
     if args.prepare_only:
         print("Data preparation complete; no model loaded or training performed", flush=True)
         return

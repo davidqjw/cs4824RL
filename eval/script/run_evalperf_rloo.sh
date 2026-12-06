@@ -6,20 +6,24 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
 #SBATCH --time=2:00:00
-#SBATCH --output=log/evalperf_rloo_%j.log
+#SBATCH --output=eval/log/evalperf_rloo_%j.log
+
+# Run from the mlProj root; Slurm starts the job in the submit directory.
+cd "${SLURM_SUBMIT_DIR:-$PWD}" || exit 1
+[ -f eval/script/conda_acti.sh ] || { echo "Submit from the mlProj root: sbatch eval/script/run_evalperf_rloo.sh (cwd: $PWD)"; exit 1; }
 
 module reset
-module load Miniforge3
+source eval/script/conda_acti.sh || exit 1
 module load CUDA/13.0.2
 export PYTHONNOUSERSITE=1
 export HF_HOME=$HOME/hf_cache
 
 EVALPERF="$HOME/.conda/envs/evalperf_env/bin/evalplus.evalperf"
-# Merged model dir: edit this line for each run.
-_MODEL=/home/jiaweiq/rl_benchmarking/rlTrain/rloo/training_result/effibench_subset_qwen2.5_1.5b_9098857/merged/checkpoint-417
+# Usage: sbatch eval/script/run_evalperf_rloo.sh <merged model dir relative to mlProj>
+_MODEL=$PWD/$1
 [ -f "$_MODEL/model.safetensors" ] || { echo "no merged model at $_MODEL"; exit 1; }
 # Model name in the result dir: the job name no longer identifies the model.
-RUN_ROOT="evalplus_results/${SLURM_JOB_NAME}_$(basename $_MODEL)_${SLURM_JOB_ID}"
+RUN_ROOT="eval/result/${SLURM_JOB_NAME}_$(basename $_MODEL)_${SLURM_JOB_ID}"
 
 echo "Node: $(hostname)"
 nvcc --version 2>&1 | tail -3

@@ -1,13 +1,4 @@
-"""RLOO rewards: correctness tiers, grouped efficiency, and reference bonus.
 
-Passing rewards use negative log CPU instruction counts by default.
-R_correct = F(C, G) + reference_bonus * 1[i_gen < i_ori].
-Reference metrics use i_ori (CPU instructions) and t_ori (wall seconds).
-Training supplies problem_id; infrastructure failures return None. Native Venus
-and original EffiBench data use separate loading/execution methods below.
-EffiBench defaults to zero reference bonus and never loads efficiency references.
-RewardContext.score also returns a legacy score (None without references) that
-training ignores."""
 
 import json
 import math
@@ -88,6 +79,8 @@ _SPEED_SCALE = 0.4
 _S_MIN = 1.0
 _S_MAX_CAP = 2.0
 _REFERENCE_BONUS = 0.08
+_GROUP_SPEED_WEIGHT = 0.1
+_GROUP_SPEED_MIN_PASS_RATE = 0.5
 
 _PENALTY_TEST_ERROR = 0.0
 _PENALTY_NO_ENTITY = -0.5
@@ -177,6 +170,15 @@ def group_efficiency(c_values, s_min=_S_MIN, s_max_cap=_S_MAX_CAP):
     return [s_min + (_x - _lo) * (_s_max - s_min) / _spread for _x in c_values]
 
 
+# Min-max normalized speed (1 / wall time) among passing samples; 0 when all equal.
+def group_speed_efficiency(costs):
+    _speeds = [1.0 / c for c in costs]
+    _lo, _hi = min(_speeds), max(_speeds)
+    if _hi - _lo < 1e-12:
+        return [0.0] * len(_speeds)
+    return [(v - _lo) / (_hi - _lo) for v in _speeds]
+
+
 def _dataset_kind(dataset):
     """Accept a backend name or its exact HF repo ID; reject silent fallbacks."""
     for kind, repo_id in _DATASETS.items():
@@ -189,28 +191,28 @@ class RewardContext:
     """Dataset-specific execution state; scoring math remains shared.
 
     Existing positional arguments retain the Venus behavior. EffiBench consumes
-    native test_case source and requires no references. excluded_problems records
+    native test_case source; references are loaded only for the bonus. excluded_problems records
     static test failures; usable_ids() does NOT certify canonical/test correctness.
     """
 
     def __init__(self, t_ori_path=_T_ORI_PATH, split="train",
-                 require_metric=True, *, dataset=_DATASET, use_references=None):
+                 require_metric=True, *, dataset=_DATASET, use_references=None,
+                 keep_all=False):
         self.kind = _dataset_kind(dataset)
         self.dataset = _DATASETS[self.kind]
         self.split = split
         if use_references is None:
             use_references = self.kind == "venus"
-        if self.kind == "effibench" and use_references:
-            raise ValueError("EffiBench uses reference_bonus=0 and no efficiency references")
         self.records = {}
         self.problems = {}
         self.excluded_problems = {}
+        self.keep_all = keep_all
         if use_references:
             self._load_references(t_ori_path, require_metric)
         if self.kind == "venus":
             self._load_venus_problems(use_references)
         else:
-            self._load_effibench_problems()
+            self._load_effibench_problems(keep_all)
 
     def _load_references(self, t_ori_path, require_metric):
         if not t_ori_path:
@@ -239,7 +241,9 @@ class RewardContext:
                     "entry": parse_entry(row["code_prompt"]),
                 }
 
-    def _load_effibench_problems(self):
+    # keep_all=True keeps every row: audited and statically invalid problems
+    # stay in the pool, and invalid tests score as sandbox_error (reward None).
+    def _load_effibench_problems(self, keep_all=False):
         from datasets import load_dataset
         from sandbox_neo import EffiBenchInvalidTestError, _prepare_effibench_tests
 
@@ -247,17 +251,18 @@ class RewardContext:
             pid = str(row["problem_idx"])
             if pid in self.problems or pid in self.excluded_problems:
                 raise ValueError(f"Duplicate EffiBench problem_idx: {pid}")
-            if pid in _EFFIBENCH_EXCLUDED_PROBLEMS:
-                self.excluded_problems[pid] = _EFFIBENCH_EXCLUDED_PROBLEMS[pid]
-                continue
             test_case = row.get("test_case")
-            try:
-                # Use the backend's own validation, without executing dataset
-                # code or loading canonical_solution/test_case_generator.
-                _prepare_effibench_tests(test_case)
-            except (EffiBenchInvalidTestError, SyntaxError, ValueError, TypeError) as exc:
-                self.excluded_problems[pid] = str(exc)[:300]
-                continue
+            if not keep_all:
+                if pid in _EFFIBENCH_EXCLUDED_PROBLEMS:
+                    self.excluded_problems[pid] = _EFFIBENCH_EXCLUDED_PROBLEMS[pid]
+                    continue
+                try:
+                    # Use the backend's own validation, without executing dataset
+                    # code or loading canonical_solution/test_case_generator.
+                    _prepare_effibench_tests(test_case)
+                except (EffiBenchInvalidTestError, SyntaxError, ValueError, TypeError) as exc:
+                    self.excluded_problems[pid] = str(exc)[:300]
+                    continue
             self.problems[pid] = {"problem_idx": row["problem_idx"],
                                   "test_case": test_case}
 
@@ -327,23 +332,18 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
                    penalty_no_entity=_PENALTY_NO_ENTITY,
                    penalty_format=_PENALTY_FORMAT,
                    reference_bonus=None,
-                   call_start=0, *, dataset=_DATASET):
-    """Build a TRL reward callable that scores candidates in parallel and assigns grouped rewards.
+                   call_start=0, *, dataset=_DATASET, keep_all=False,
+                   reward_mode="tiered"):
 
-    call_start offsets the logged call index, e.g. the checkpoint step on resume.
-    dataset accepts venus/effibench or the corresponding HF ID. An unspecified
-    bonus is 0.08 for Venus and 0 for EffiBench. With bonus=0, no reference file
-    is accessed even if t_ori_path is supplied. EffiBench only supports bonus=0.
-    """
     kind = _dataset_kind(dataset)
     if reference_bonus is None:
-        reference_bonus = _REFERENCE_BONUS if kind == "venus" else 0.0
+        reference_bonus = (_REFERENCE_BONUS if kind == "venus" and reward_mode == "tiered"
+                           else 0.0)
     if not math.isfinite(reference_bonus) or reference_bonus < 0:
         raise ValueError("reference_bonus must be finite and nonnegative")
-    if kind == "effibench" and reference_bonus:
-        raise ValueError("EffiBench requires reference_bonus=0; efficiency references are not used")
     ctx = RewardContext(t_ori_path, split, dataset=dataset,
-                        use_references=reference_bonus > 0)
+                        use_references=reference_bonus > 0,
+                        keep_all=keep_all)
     reference_instructions = {pid: rec.get("i_ori") for pid, rec in ctx.records.items()}
     if reference_bonus:
         for pid, value in reference_instructions.items():
@@ -408,12 +408,23 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
             _lo = min(_c) if _c else None
             _hi = max(_c) if _c else None
             _spread = (_hi - _lo) if _c else None
-            for i, f in zip(_passing, group_efficiency(_c, s_min, s_max_cap)):
+            if reward_mode == "groupspeed":
+                _n_scored = sum(1 for i in idx if classes[i] is not _CLS_INFRA)
+                _eff = (group_speed_efficiency([infos[i]["t_gen"] for i in _passing])
+                        if _passing and len(_passing) >= _GROUP_SPEED_MIN_PASS_RATE * _n_scored
+                        else [0.0] * len(_passing))
+            else:
+                _eff = group_efficiency(_c, s_min, s_max_cap)
+            for i, f in zip(_passing, _eff):
                 efficiency[i] = f
             for i in idx:
                 g_stats[i] = (_lo, _hi, _spread, len(_c))
         for i, cls in enumerate(classes):
-            if cls is _CLS_PASS:
+            if reward_mode == "groupspeed":
+                bonuses[i] = None if cls is _CLS_INFRA else 0.0
+                rewards[i] = (1.0 + _GROUP_SPEED_WEIGHT * efficiency[i] if cls is _CLS_PASS
+                              else None if cls is _CLS_INFRA else 0.0)
+            elif cls is _CLS_PASS:
                 bonuses[i] = (reference_bonus if reference_bonus and
                               infos[i]["i_gen"] < reference_instructions[pids[i]] else 0.0)
                 rewards[i] = efficiency[i] + bonuses[i]
@@ -438,6 +449,7 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
                             "error_class": classes[i],
                             "reward_final": rewards[i],
                             "reward_efficiency": efficiency[i],
+                            "reward_mode": reward_mode,
                             "reward_reference_bonus": bonuses[i],
                             "reference_bonus_lambda": reference_bonus,
                             "i_ori": reference_instructions.get(pid),
@@ -458,6 +470,7 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
                         "error_class": classes[i],
                         "reward_final": rewards[i],
                         "reward_efficiency": efficiency[i],
+                        "reward_mode": reward_mode,
                         "reward_reference_bonus": bonuses[i],
                         "reference_bonus_lambda": reference_bonus,
                         "i_ori": reference_instructions.get(pids[i]),
@@ -514,6 +527,7 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
 
     reward_fn.__name__ = "speedup_reward"
     reward_fn.ctx = ctx
+    reward_fn.reference_bonus = reference_bonus
     return reward_fn
 
 
