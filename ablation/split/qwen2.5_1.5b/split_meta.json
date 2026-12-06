@@ -1,0 +1,24 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "source": "train/subset/result/qwen2.5_1.5b/pass1_n555/measurements.jsonl.gz",
+  "source_md5": "1e70d3154506b75c46be2cf3cb27e556",
+  "seed": 0,
+  "test_frac": 0.2,
+  "min_pass": 6,
+  "min_ratio": 1.25,
+  "n_pool": 880,
+  "strata": {
+    "spread": 312,
+    "solvable": 243,
+    "unsolved": 325
+  },
+  "test": {
+    "spread": 62,
+    "solvable": 49,
+    "unsolved": 65
+  },
+  "n_test": 176,
+  "n_train_full": 704,
+  "n_train_pass1": 444,
+  "n_train_spread": 250
+}

@@ -45,3 +45,16 @@ deepseek/run/*/ckpt/checkpoint-*/*
 deepseek/run/**/*.jsonl
 deepseek/expert_stats/result/**/*.jsonl
 deepseek/expert_stats/result/**/*.npz
+
+# ===== One-day ablation: ablation_result/<exp>/ (same rules as train/run) =====
+ablation_result/**/merged/
+ablation_result/**/ckpt/final/
+ablation_result/**/ckpt/checkpoint-*/*
+!ablation_result/**/ckpt/checkpoint-*/trainer_state.json
+!ablation_result/**/ckpt/checkpoint-*/adapter_config.json
+# Raw logs and samples are large: gzip them (reward, completions, measurements) to commit.
+ablation_result/**/*.jsonl
+# EvalPerf's own sample files are small and are kept, as in eval/result.
+!ablation_result/*/evalperf/*.jsonl
+# Smoke runs (ABL_SMOKE=1) are throwaway.
+ablation_result/_smoke/
