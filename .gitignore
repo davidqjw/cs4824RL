@@ -54,7 +54,7 @@ ablation_result/**/ckpt/checkpoint-*/*
 !ablation_result/**/ckpt/checkpoint-*/adapter_config.json
 # Raw logs and samples are large: gzip them (reward, completions, measurements) to commit.
 ablation_result/**/*.jsonl
-# EvalPerf's own sample files are small and are kept, as in eval/result.
-!ablation_result/*/evalperf/*.jsonl
+# EvalPerf samples and full results are ~6 MB each: commit the .gz copies; brief.json stays plain.
+ablation_result/*/evalperf/*_evalperf_results.json
 # Smoke runs (ABL_SMOKE=1) are throwaway.
 ablation_result/_smoke/

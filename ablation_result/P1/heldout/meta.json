@@ -1,0 +1,8 @@
+{
+  "model": "/home/jiaweiq/rl_benchmarking/mlProj/ablation_result/P1/merged/checkpoint-156",
+  "k": 64,
+  "seed": 1234,
+  "temperature": 1.0,
+  "max_tokens": 1024,
+  "pool_sha256": "0dc917bdd7dd1f9f8fc2d92afbc81684b345a52852698fc16f4f968bbee19c0d"
+}
