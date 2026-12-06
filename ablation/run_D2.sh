@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --gres=gpu:1
 #SBATCH --mem=128G
-#SBATCH --time=06:00:00
+#SBATCH --time=04:30:00
 # HW Power Brake active on tc-gpu004 in previous runs; same exclusion as train/src.
 #SBATCH --exclude=tc-gpu004
 #SBATCH --output=ablation_result/log/%x_%j.log

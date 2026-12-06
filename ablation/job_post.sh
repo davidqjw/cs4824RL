@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --gres=gpu:1
 #SBATCH --mem=128G
-#SBATCH --time=02:00:00
+#SBATCH --time=01:00:00
 #SBATCH --exclude=tc-gpu004
 #SBATCH --output=ablation_result/log/%x_%j.log
 

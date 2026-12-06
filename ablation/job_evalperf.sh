@@ -8,7 +8,7 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --gres=gpu:1
 #SBATCH --mem=64G
-#SBATCH --time=02:00:00
+#SBATCH --time=01:00:00
 # Same node exclusion as training, so every experiment is profiled on the same kind of node.
 #SBATCH --exclude=tc-gpu004
 #SBATCH --output=ablation_result/log/%x_%j.log

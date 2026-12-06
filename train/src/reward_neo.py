@@ -413,6 +413,8 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
                 _eff = (group_speed_efficiency([infos[i]["t_gen"] for i in _passing])
                         if _passing and len(_passing) >= _GROUP_SPEED_MIN_PASS_RATE * _n_scored
                         else [0.0] * len(_passing))
+            elif reward_mode == "binary":
+                _eff = []
             else:
                 _eff = group_efficiency(_c, s_min, s_max_cap)
             for i, f in zip(_passing, _eff):
@@ -420,7 +422,11 @@ def make_reward_fn(t_ori_path=_T_ORI_PATH, split="train",
             for i in idx:
                 g_stats[i] = (_lo, _hi, _spread, len(_c))
         for i, cls in enumerate(classes):
-            if reward_mode == "groupspeed":
+            if reward_mode == "binary":
+                bonuses[i] = None if cls is _CLS_INFRA else 0.0
+                rewards[i] = (1.0 if cls is _CLS_PASS
+                              else None if cls is _CLS_INFRA else 0.0)
+            elif reward_mode == "groupspeed":
                 bonuses[i] = None if cls is _CLS_INFRA else 0.0
                 rewards[i] = (1.0 + _GROUP_SPEED_WEIGHT * efficiency[i] if cls is _CLS_PASS
                               else None if cls is _CLS_INFRA else 0.0)

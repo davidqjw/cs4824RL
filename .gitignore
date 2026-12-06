@@ -32,6 +32,11 @@ train/run/**/*.jsonl
 # Raw samples are large: gzip them (completions.jsonl.gz, measurements.jsonl.gz) to commit.
 train/subset/result/**/*.jsonl
 
+# ===== EvalPerf results: eval/result/<run>/evalperf/ =====
+# Samples and full results are ~6 MB each: commit the .gz copies; brief.json stays plain.
+eval/result/*/evalperf/*.jsonl
+eval/result/*/evalperf/*_evalperf_results.json
+
 # ===== Pilot sampling scratch output =====
 train/src/pilot/pilot_result/
 

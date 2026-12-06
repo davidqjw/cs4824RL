@@ -409,8 +409,9 @@ def _parse_args(argv=None):
     # Ordering is what matters: format < no_entity < test_error < s_min.
     p.add_argument("--s_min", type=float, default=_S_MIN)
     p.add_argument("--s_max_cap", type=float, default=_S_MAX_CAP)
-    # tiered: F(C,G) + reference bonus; groupspeed: fail 0, pass 1 + 0.1 * min-max group speed (1 / wall time).
-    p.add_argument("--reward_mode", choices=("tiered", "groupspeed"), default="tiered")
+    # tiered: F(C,G) + reference bonus; groupspeed: fail 0, pass 1 + 0.1 * min-max group speed (1 / wall time);
+    # binary: 1 only if all tests pass, else 0 (correctness only).
+    p.add_argument("--reward_mode", choices=("tiered", "groupspeed", "binary"), default="tiered")
     p.add_argument("--reference_bonus", type=float, default=None,
                    help="reference bonus: defaults to 0.08 for Venus, 0 for EffiBench")
     p.add_argument("--penalty_test_error", type=float,

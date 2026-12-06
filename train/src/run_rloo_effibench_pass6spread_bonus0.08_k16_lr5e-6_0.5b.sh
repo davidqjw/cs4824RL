@@ -29,6 +29,7 @@ _PYTHON="$HOME/.conda/envs/rloo_env/bin/python"
 
 # Submit: sbatch train/src/run_rloo_effibench_pass6spread_bonus0.08_k16_lr5e-6_0.5b.sh
 # Resume: _RESUME_DIR=train/run/<run dir> sbatch train/src/run_rloo_effibench_pass6spread_bonus0.08_k16_lr5e-6_0.5b.sh
+# Extend a finished run: _EPOCHS=8 _RESUME_DIR=train/run/<run dir> sbatch train/src/run_rloo_effibench_pass6spread_bonus0.08_k16_lr5e-6_0.5b.sh
 # Keep ckpt/training_data.json; the trainer checks the pool and prompt on resume.
 # As with neo, truncate reward.jsonl and completions.jsonl to the resumed
 # checkpoint step before submission. New per-job logs/snapshots get a suffix.
@@ -37,9 +38,9 @@ _MODEL=Qwen/Qwen2.5-Coder-0.5B-Instruct
 _MODEL_TAG=$(echo "${_MODEL##*/}" | tr 'A-Z' 'a-z' | sed -e 's/-coder//' -e 's/-instruct$//' -e 's/-/_/g')
 # Subset: >= 6 of 32 base answers pass and ln(max/min instr) >= ln(1.25) (94 problems).
 _SUBSET=train/subset/result/${_MODEL_TAG}/pass6_k32_spread0.223_n94/subset_pass.json
-# 0.5B, K=16, lr=5e-6; 4 epochs, save every epoch.
-_EPOCHS=4
-_STEPS=44
+# 0.5B, K=16, lr=5e-6; 4 epochs by default (override with _EPOCHS), save every epoch.
+_EPOCHS=${_EPOCHS:-4}
+_STEPS=$((_EPOCHS * 11))
 _SAVE=11
 _K=16
 _PER_DEVICE=8
@@ -53,7 +54,7 @@ _REWARD_WORKERS=28
 _BONUS=0.08
 _T_ORI=train/reference/effibench_canonical_instr_n880.json
 # 8 x 16 = 128 completions/step = 8 problems/step at K=16.
-# RepeatSampler drops the partial batch: 94 // 8 = 11 steps/epoch (6 random problems skipped per epoch); 4 epochs = 44 steps.
+# RepeatSampler drops the partial batch: 94 // 8 = 11 steps/epoch (6 random problems skipped per epoch); _STEPS = 11 * _EPOCHS (44 for 4 epochs).
 
 # Run dir: <data size>_k<K>_lr<LR>_<model>_<jobid>_<date>.
 _N_TRAIN=$("$_PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["n_selected"])' "$_SUBSET")
