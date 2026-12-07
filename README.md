@@ -1,11 +1,9 @@
-# RLOO on EffiBench: Qwen2.5-Coder-1.5B ablation
+# Correctness Drives Efficiency: A Controlled Study of Reinforcement Learning for Efficient Code Generation
 
 ## Method
 
 RLOO fine-tuning with LoRA of Qwen2.5-Coder-1.5B-Instruct on EffiBench. The reward scores both
 correctness and code efficiency, where efficiency is measured in CPU instructions.
-
-Six single-variable runs answer three questions:
 
 | Comparison | Question |
 |---|---|
