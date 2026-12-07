@@ -1,12 +1,0 @@
-Running "module reset". Resetting modules to system default. The following $MODULEPATH directories have been removed: None
-
-Done at: Sat Dec  5 22:00:11 EST 2026
-Job started at Sat Dec  5 22:00:11 EST 2026
-Node: tc017
-Merging train/run/effibench_n880_bonus0.08_k16_lr5e-6_qwen2.5_0.5b_9319196_20261205/ckpt/checkpoint-220 (base: Qwen/Qwen2.5-Coder-0.5B-Instruct)
-adapters: ['checkpoint-220']
-merging train/run/effibench_n880_bonus0.08_k16_lr5e-6_qwen2.5_0.5b_9319196_20261205/ckpt/checkpoint-220 -> train/run/effibench_n880_bonus0.08_k16_lr5e-6_qwen2.5_0.5b_9319196_20261205/merged/checkpoint-220
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  39%|███▊      | 112/290 [00:00<00:00, 1093.44it/s]Loading weights:  77%|███████▋  | 222/290 [00:00<00:00, 956.10it/s] Loading weights: 100%|██████████| 290/290 [00:00<00:00, 988.78it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.12s/it]Writing model shards: 100%|██████████| 1/1 [00:06<00:00,  6.12s/it]
-done
-Job finished at Sat Dec  5 22:00:45 EST 2026

@@ -16,42 +16,8 @@ slurm-*.out
 *.ckpt
 *.gguf
 
-# ===== Training runs: train/run/<run>/ =====
-# Merged full models are tens of GB.
-train/run/*/merged/
-# Final adapter save; re-create from a checkpoint if needed.
-train/run/*/ckpt/final/
-# Keep only the small metadata of each checkpoint (as in the existing runs).
-train/run/*/ckpt/checkpoint-*/*
-!train/run/*/ckpt/checkpoint-*/trainer_state.json
-!train/run/*/ckpt/checkpoint-*/adapter_config.json
-# Raw logs are large: gzip them (reward.jsonl.gz, completions.jsonl.gz) to commit.
-train/run/**/*.jsonl
-
-# ===== Subset selection: train/subset/result/<model>/ =====
-# Raw samples are large: gzip them (completions.jsonl.gz, measurements.jsonl.gz) to commit.
-train/subset/result/**/*.jsonl
-
-# ===== EvalPerf results: eval/result/<run>/evalperf/ =====
-# Samples and full results are ~6 MB each: commit the .gz copies; brief.json stays plain.
-eval/result/*/evalperf/*.jsonl
-eval/result/*/evalperf/*_evalperf_results.json
-
-# ===== Pilot sampling scratch output =====
-train/src/pilot/pilot_result/
-
-# ===== DeepSeek runs: deepseek/run/<run>/ (same rules as train/run) =====
-deepseek/run/*/merged/
-deepseek/run/*/ckpt/final/
-deepseek/run/*/ckpt/checkpoint-*/*
-!deepseek/run/*/ckpt/checkpoint-*/trainer_state.json
-!deepseek/run/*/ckpt/checkpoint-*/adapter_config.json
-!deepseek/run/*/ckpt/checkpoint-*/experts.json
-deepseek/run/**/*.jsonl
-deepseek/expert_stats/result/**/*.jsonl
-deepseek/expert_stats/result/**/*.npz
-
-# ===== One-day ablation: ablation_result/<exp>/ (same rules as train/run) =====
+# ===== Ablation runs: ablation_result/<exp>/ =====
+# Merged full models are several GB.
 ablation_result/**/merged/
 ablation_result/**/ckpt/final/
 ablation_result/**/ckpt/checkpoint-*/*
@@ -63,3 +29,6 @@ ablation_result/**/*.jsonl
 ablation_result/*/evalperf/*_evalperf_results.json
 # Smoke runs (ABL_SMOKE=1) are throwaway.
 ablation_result/_smoke/
+
+# ===== Expired material, kept locally only =====
+expire/
