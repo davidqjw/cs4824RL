@@ -1,0 +1,240 @@
+\documentclass{article}
+
+% NeurIPS 2026 template. [preprint] shows the authors; no option gives the anonymous submission format.
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+
+\title{Correctness Drives Efficiency: A Controlled Study of Reinforcement Learning for Efficient Code Generation}
+\author{%
+  Changze Li \\
+  Virginia Tech \\
+  \texttt{changzeli@vt.edu}
+  \And
+  Jiawei Qin \\
+  Virginia Tech \\
+  \texttt{jiaweiq@vt.edu}
+  \And
+  Lizhou Wang \\
+  Virginia Tech \\
+  \texttt{lizhouw@vt.edu}
+  \AND
+  Zeyuan Chen \\
+  Virginia Tech \\
+  \texttt{zeyuanc@vt.edu}
+  \And
+  Benny He \\
+  Virginia Tech \\
+  \texttt{bennyhe163@vt.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Language models write a growing share of software, but correct generated code is often less efficient than expert-written solutions. On hard code-generation tasks, correctness and efficiency become problems, which we frame as a dual-objective optimization problem. Fine-tuning is widely used to address both, but the relative contribution of the training data and the tuning strategy remains unclear. We present a controlled study that isolates each design choice against a shared reinforcement-learning baseline under an identical training budget, and goes beyond aggregate scores to trace where each gain originates. We find that correctness provides the stronger signal: optimizing for it improves efficiency as well, not correctness alone. A correctness-only reward recovers over 90\% of the efficiency gain, and training only on problems the base model can already solve outperforms the full pool at a third of its size. The efficiency gain itself comes from the model abandoning its slowest solutions. On the tuning side, adapting the MLP layers alone matches full adaptation.
+\end{abstract}
+
+\section{Introduction}
+Language models have become a routine part of software development, and now write a growing share of the code that runs in practice. However, a language model solves only a small fraction of hard problems~\cite{apps}, and even when it succeeds, its code is often far less efficient than expert-written solutions~\cite{effibench,mercury}. Such inefficiency compounds with scale into higher latency, larger compute bills, and greater energy use. Efficient code generation has accordingly drawn growing attention, with dedicated benchmarks such as EffiBench~\cite{effibench}, Mercury~\cite{mercury}, and EvalPerf~\cite{evalperf} now measuring efficiency alongside correctness.
+
+Efficiency is only defined for programs that are correct, so it cannot be pursued in isolation. Pushing a model toward efficient code tends to sacrifice functional correctness~\cite{ecco}. Recent fine-tuning work has reported substantial gains in closing this gap~\cite{pie,efficoder,afterburner}. They disagree, however, on where the gains come from. For example, EffiCoder~\cite{efficoder} demonstrates that the efficiency of generated code tracks that of the code a model is trained on, whereas Afterburner~\cite{afterburner} indicates that reinforcement learning continues to improve where supervised and preference-based fine-tuning saturate. Therefore, the relative contribution of the data and the training strategy remains unclear.
+
+Our insight is that the disagreement arises because data and training are not independent factors. In this dual-objective setting, the learning signal blends correctness with efficiency, and its efficiency component exists only among samples that are already correct. As a result, a method credited with improving efficiency may simply be making the model correct more often, and aggregate scores cannot tell the two apart. We therefore study efficient code generation at the level of the signal. Starting from a shared reinforcement-learning baseline under an identical training budget, we intervene on one source of signal at a time: the reward, the training data, and the fine-tuning setting. For each intervention, we trace where the gain originates.
+
+Our study leads to three findings. First, correctness is the dominant learning signal for both objectives. A reward that scores correctness alone recovers nearly all of the efficiency gain of the full reward. Second, fine-tuning consolidates what the model can already do instead of extending it. The model becomes more reliable on problems it could already solve and abandons its slowest solutions, but it neither solves new problems nor finds faster solutions. Consequently, data matters through solvability, not size. A small subset of solvable problems outperforms the full pool. Third, adapting the MLP layers alone matches full adaptation, whereas adapting attention alone learns markedly slower.
+
+\section{Related Work}
+
+\subsection{Evaluating Code Efficiency}
+EffiBench~\cite{effibench}, Mercury~\cite{mercury}, and ENAMEL~\cite{enamel} compare generated code against human-written reference solutions to the same problem, and consistently find that models fall short of human-level efficiency. EvalPerf~\cite{evalperf} further generates performance-exercising inputs for a more reliable measurement of efficiency. ECCO~\cite{ecco} evaluates efficiency together with correctness, and finds that no existing method improves the former without sacrificing the latter. These benchmarks provide the data and the baseline findings that our study builds on.
+
+\subsection{Improving Code Efficiency}
+EffiLearner~\cite{effilearner} feeds execution profiles back to the model, which then revises its own code at inference time. PIE~\cite{pie} and EffiCoder~\cite{efficoder} fine-tune models on curated efficient code. EffiCoder attributes the gain to the data, as the efficiency of generated code tracks that of the training set. Afterburner~\cite{afterburner} compares supervised, preference-based, and reinforcement-learning fine-tuning. It attributes the gain to the algorithm, as only reinforcement learning keeps improving. Feng et al.~\cite{feng} fine-tune for correctness first and then apply reinforcement learning with an efficiency reward. They report that higher initial correctness gives a better foundation for efficiency optimization. Each of these works proposes a complete method. Our study instead isolates the contribution of each component.
+
+\subsection{Reinforcement Learning for Code Generation}
+CodeRL~\cite{coderl} and PPOCoder~\cite{ppocoder} use execution feedback, such as unit-test results, as the reward to improve functional correctness. AceReason-Nemotron~\cite{acereason} applies large-scale reinforcement learning to math and code reasoning, and reports that it solves problems beyond the reach of supervised fine-tuning. RLOO~\cite{rloo} is a multi-sample extension of REINFORCE that outperforms proximal policy optimization at a lower cost. LoRA~\cite{lora} freezes the pretrained weights and trains only low-rank updates. These works establish correctness-driven reinforcement learning and provide the training recipe that our study builds on.
+
+\section{Method}
+We treat each design choice as an intervention on the learning signal. All experiments share one reinforcement-learning baseline and one training budget. Each experiment changes a single source of the signal: the reward, the training data, or the trainable parameters. We then trace where the resulting gain originates.
+
+\subsection{The Learning Signal}
+For each problem, the model samples $K$ answers $y_1,\dots,y_K$, and each answer is executed against the tests. We adopt the reward function of Feng et al.~\cite{feng}, which we write as two terms:
+\begin{equation}
+r_i = c_i + \mathbb{1}[\,y_i \text{ passes}\,]\; e_i .
+\end{equation}
+The correctness term $c_i$ grades the execution outcome. A malformed answer scores lowest, an answer that fails the tests scores higher, and an answer that passes scores highest. The efficiency term $e_i$ exists only for passing answers. It ranks each of them against the other passing answers to the same problem:
+\begin{equation}
+e_i \;\propto\; \log n_{\max} - \log n_i,
+\end{equation}
+where $n_i$ is the number of CPU instructions the answer executes and $n_{\max}$ is the largest count among the passing answers.
+
+We train with RLOO~\cite{rloo}. The advantage of an answer is its reward minus the mean reward of the other answers to the same problem:
+\begin{equation}
+A_i = r_i - \frac{1}{K-1}\sum_{j \neq i} r_j .
+\end{equation}
+The policy gradient weights each answer by its advantage. There are two properties. First, a problem yields a learning signal only if its answers differ in reward. Second, it yields an efficiency signal only if at least two answers pass at different costs. Each intervention below changes one part of this signal.
+
+\subsection{Reward: Removing the Efficiency Signal}
+The baseline uses the full reward. The intervention sets $e_i = 0$, so all passing answers receive the same reward. The model is then trained on correctness alone.
+
+\subsection{Data: Controlling Where the Signal Exists}
+\label{sec:data}
+We sort problems by the signal they can provide. To do so, we sample answers from the base model before training. A problem is \emph{unsolved} if no answer passes, \emph{solvable} if some answers pass, and \emph{efficiency-diverse} if several answers pass at clearly different costs. Unsolved problems provide almost no signal, solvable problems provide a correctness signal, and efficiency-diverse problems provide both. The baseline trains on efficiency-diverse problems only. The interventions widen the pool, first to every problem the base model can solve and then to all problems. We fix the number of sampled answers across pools, so the comparison asks which problems a given budget is best spent on. A wider pool therefore means fewer visits per problem.
+
+\subsection{Trainable Parameters: Restricting Where the Signal Is Absorbed}
+We fine-tune with LoRA~\cite{lora}, which freezes the pretrained weights and trains low-rank updates. The baseline adds these updates to both the attention and the MLP projections of every layer. Each intervention keeps only one of the two. This shows which part of the model the adaptation depends on.
+
+\subsection{Tracing the Gains}
+Aggregate scores show how much a model improves, but not why. We therefore examine each trained model from three views. First, we split the test problems into the three classes above. This shows whether the gain comes from problems the base model could solve. Second, we compare the cost distribution of passing answers before and after training. This shows whether the model finds faster solutions or drops slower ones. Third, we measure how much of the reward variation during training comes from the efficiency term.
+
+\section{Experimental Setup}
+Our experiments answer three research questions.
+\begin{itemize}
+\item \textbf{RQ1:} Does the efficiency reward drive the efficiency gain?
+\item \textbf{RQ2:} Which training problems contribute most under a fixed budget?
+\item \textbf{RQ3:} Where in the model should the adaptation be applied?
+\end{itemize}
+
+\subsection{Data}
+We use 880 problems from EffiBench~\cite{effibench}. We sample 32 answers per problem from the base model and assign each problem to one of the three classes of Section~\ref{sec:data}. A problem is efficiency-diverse if at least six answers pass and the slowest passing answer executes at least 1.25 times the instructions of the fastest. We hold out 20\% of each class as a test set of 176 problems. The remaining 704 problems form the training pools: 250 efficiency-diverse, 194 solvable, and 260 unsolved.
+
+\subsection{Training}
+The base model is Qwen2.5-Coder-1.5B-Instruct~\cite{qwencoder}. Every run samples 16 answers for each of 8 problems per step and trains for 156 steps, which amounts to about 20,000 sampled answers. Each run takes about three hours on a single A100 GPU, which is a relatively small budget. LoRA uses rank 32. The reward values follow Feng et al.~\cite{feng}. A passing answer earns 1, plus up to 1 for efficiency. A failing answer earns 0, and a malformed answer earns a negative reward. Table~\ref{tab:configs} lists the six configurations. Each differs from the baseline in exactly one setting and is run once.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Configuration & Reward & Training pool & LoRA modules \\
+\midrule
+Baseline & correctness + efficiency & efficiency-diverse (250) & attention + MLP \\
+Correctness-only & correctness & efficiency-diverse (250) & attention + MLP \\
+Solvable pool & correctness + efficiency & all solvable (444) & attention + MLP \\
+Full pool & correctness + efficiency & all problems (704) & attention + MLP \\
+Attention-only & correctness + efficiency & efficiency-diverse (250) & attention \\
+MLP-only & correctness + efficiency & efficiency-diverse (250) & MLP \\
+\bottomrule
+\end{tabular}
+\caption{The six configurations. Each row differs from the baseline in one column.}
+\label{tab:configs}
+\end{table}
+
+\subsection{Evaluation}
+We evaluate on two test sets. The first is the 176 held-out problems, with 64 sampled answers per problem. The second is EvalPerf~\cite{evalperf}, which contains 118 tasks that the models never see during training or problem selection. On the held-out set, we report pass@1 and the reduction in executed CPU instructions relative to the base model. The reduction compares the median instruction count of passing answers, on problems where both models pass at least three times. On EvalPerf, we report pass@1 and its efficiency score, DPS. All confidence intervals are 95\% bootstrap intervals over problems.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Held-out} & \multicolumn{2}{c}{EvalPerf} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Configuration & pass@1 & Instr.\ reduction (\%) & pass@1 & DPS \\
+\midrule
+Base model & 22.8 & -- & 59.4 & 77.6 \\
+\midrule
+Baseline & 35.7 & \textbf{7.6} & 63.5 & \textbf{79.1} \\
+\midrule
+\multicolumn{5}{l}{\textit{RQ1: Reward}} \\
+Correctness-only & \textbf{36.0} & 7.0 & \textbf{63.6} & 77.9 \\
+\midrule
+\multicolumn{5}{l}{\textit{RQ2: Training pool}} \\
+Solvable pool & 35.9 & 7.5 & \textbf{63.6} & 78.5 \\
+Full pool & 33.9 & 6.9 & 62.9 & 78.3 \\
+\midrule
+\multicolumn{5}{l}{\textit{RQ3: Adapted modules}} \\
+Attention-only & 30.3 & 3.8 & 61.7 & 76.6 \\
+MLP-only & 35.0 & 6.7 & 63.0 & 79.0 \\
+\bottomrule
+\end{tabular}
+\caption{Main results on the two test sets. Instruction reduction is relative to the base model. The best value in each column is in bold.}
+\label{tab:main}
+\end{table}
+
+\subsection{Overall Results}
+Table~\ref{tab:main} reports all configurations on both test sets. Every configuration improves both objectives over the base model. Held-out pass@1 rises by up to 13 points, and passing answers execute up to 7.6\% fewer instructions. This shows that reinforcement learning is effective for a small model under our small budget. We find that no configuration trades correctness for efficiency, unlike the trade-off reported by ECCO~\cite{ecco}. This is because the reward function never rewards for efficiency unless the answer is correct.
+
+The correctness gain transfers to EvalPerf, where pass@1 rises by up to 4 points. In contrast, the EvalPerf efficiency score barely moves. This suggests that the correctness gain generalizes across benchmarks, whereas the efficiency gain does not. Our tracing analysis explains why. The efficiency gain comes from reinforcing efficient solutions the model already produces, not from discovering faster ones. The held-out problems share solution patterns with the training problems, so the reinforced solutions carry over to them. EvalPerf problems come from a different source, where these solutions do not apply.
+
+\subsection{Correctness as the Dominant Signal}
+\label{sec:rq1}
+Correctness-only matches the baseline in pass@1 on both test sets and retains over 90\% of the instruction reduction. This indicates that correctness alone is a sufficient signal to improve both correctness and efficiency. We attribute this result to the composition of the learning signal. On a hard benchmark, many generated answers are incorrect. Samples without an efficiency signal therefore make up about a third of all samples in the baseline run, and over 70\% in Full pool. Moreover, most problems receive both passing and failing answers, and the reward gap between the two is larger than the gap among passing answers. Consequently, efficiency differences account for only 7\% of the learning signal. The gradient is thus dominated by correctness.
+
+Table~\ref{tab:cost} further shows how training improves efficiency over the base model. The slowest passing answers execute about a quarter fewer instructions after training, whereas the fastest ones do not improve. The same pattern holds without the efficiency term. We explain this pattern by the concentration of the output distribution. A correctness reward reinforces the solutions that pass most reliably, which draws the model toward its typical solution and away from both extremes. The two extremes are not symmetric. For the base model, the slowest passing answers cost 1.7 times the median, whereas the median costs only 1.4 times the fastest. Concentration therefore removes more cost at the slow end than it gives up at the fast end. Consistent with this explanation, the output entropy decreases by more than half during training in both runs.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+ & \multicolumn{3}{c}{Instruction reduction vs.\ base model (\%)} \\
+\cmidrule(lr){2-4}
+Configuration & Fast end & Median & Slow end \\
+\midrule
+Baseline & $-1.1$ & 8.3 & 26.9 \\
+Correctness-only & $-4.5$ & 7.1 & 23.6 \\
+\bottomrule
+\end{tabular}
+\caption{Reduction in the instruction count of passing answers relative to the base model, at the 10th percentile (fast end), the median, and the 90th percentile (slow end) of each problem. Negative values mean more instructions than the base model.}
+\label{tab:cost}
+\end{table}
+
+That does not mean the efficiency term is useless. The efficiency term provides an additional gain. The baseline executes about 3\% fewer instructions than Correctness-only on the held-out set and achieves a higher efficiency score on EvalPerf. The efficiency term thus refines the efficiency gain, whereas correctness produces it.
+
+\subsection{Solvability over Pool Size}
+\label{sec:rq2}
+Problems that the base model can already solve provide the main fine-tuning signal. Solvable pool matches the baseline in both pass@1 and instruction reduction. Full pool is lower on both than solvable pool, despite containing nearly three times as many problems. It is also the lowest of the three on both EvalPerf metrics. Adding unsolved problems therefore dilutes the signal under a fixed budget.
+
+We attribute this result to the availability of the learning signal. In Full pool, about 40\% of the sampled groups contain no passing answer (Table~\ref{tab:strata}), and such groups provide almost no signal. Moreover, these problems remain unsolved throughout training, with a pass rate below 2\%.
+
+The per-class results in Table~\ref{tab:strata} further show that fine-tuning consolidates what the model can already do, instead of extending it. All three configurations raise pass@1 by more than 20 points on efficiency-diverse test problems and roughly double it on solvable ones. On unsolved test problems, pass@1 also roughly doubles, yet it remains near 1\%. Moreover, the gain extends to harder problems that the model is never trained on. The baseline is never trained on solvable problems, yet its pass@1 on these problems equals that of model trained on Solvable pool.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+ & No-pass & \multicolumn{3}{c}{Held-out pass@1 by class} \\
+\cmidrule(lr){3-5}
+Training pool & groups (\%) & Diverse & Solvable & Unsolved \\
+\midrule
+Base model & -- & 53.7 & 13.2 & 0.6 \\
+\midrule
+Baseline & 0.2 & 78.5 & 27.0 & 1.3 \\
+Solvable pool & 12.3 & 78.9 & 27.8 & 1.0 \\
+Full pool & 39.6 & 75.1 & 25.4 & 1.2 \\
+\bottomrule
+\end{tabular}
+\caption{Share of training groups without a passing answer, and held-out pass@1 on each class of test problems.}
+\label{tab:strata}
+\end{table}
+
+\subsection{MLP over Attention}
+\label{sec:rq3}
+MLP-only matches the baseline on every metric with three quarters of its trainable parameters. In contrast, Attention-only achieves about 60\% of the pass@1 gain and half of the instruction reduction.
+
+The training logs show that Attention-only learns more slowly. Its training pass rate increases at about half the rate of the baseline, and its output entropy decreases less, which indicates a smaller change in its output distribution. In contrast, MLP-only follows the baseline curve throughout. The MLP layers therefore account for most of the adaptation.
+
+\section{Conclusion}
+We presented a controlled study of efficient code generation on hard problems, which we frame as a dual-objective optimization of correctness and efficiency. The study treats each design choice as an intervention on the learning signal and yields three findings. Correctness is the dominant signal, and optimizing for it alone improves both correctness and efficiency. Fine-tuning consolidates what the model can already do, so the training budget is most effective on problems that the base model can already solve. The adaptation is mainly carried by the MLP layers. We leave validating these findings on other models and evaluating a pipeline that first optimizes for correctness and then for efficiency to future work.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

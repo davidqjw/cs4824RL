@@ -1,0 +1,136 @@
+% Which papers support which sentence of the report.
+% Titles only for now; full citations (authors, venue, year) are still to be added and checked.
+% This file is a working note and is not \input into report.tex.
+
+% ---------------------------------------------------------------------------
+% Abstract, sentence 1
+%   "... the efficiency of the generated code affects the running cost,
+%    latency, and energy use of the systems built on it."
+% ---------------------------------------------------------------------------
+% (no paper attached yet)
+
+% ---------------------------------------------------------------------------
+% Abstract, sentence 2
+%   "... the code language models generate, even when correct, is
+%    substantially less efficient than expert-written solutions."
+% ---------------------------------------------------------------------------
+% - EffiBench: Benchmarking the Efficiency of Automatically Generated Code
+% - Mercury: A Code Efficiency Benchmark for Code Large Language Models
+% - Evaluating Language Models for Efficient Code Generation            (EvalPerf)
+
+% ---------------------------------------------------------------------------
+% Abstract, sentence 3 (limitation of existing work)
+%   "Fine-tuning can narrow this gap, but existing methods change the
+%    training data and the tuning procedure together, leaving unclear
+%    which of the two drives the improvement."
+% ---------------------------------------------------------------------------
+% - Learning Performance-Improving Code Edits                            (PIE)
+% - EffiCoder: Enhancing Code Generation in Large Language Models through Efficiency-Aware Fine-tuning
+% - Afterburner: Reinforcement Learning Facilitates Self-Improving Code Efficiency Optimization
+
+% ---------------------------------------------------------------------------
+% Introduction, paragraph 1
+% ---------------------------------------------------------------------------
+%   "a language model solves only a small fraction of hard problems"   \cite{apps}
+% - Measuring Coding Challenge Competence With APPS                     (candidate, to be checked)
+%
+%   "its code is often far less efficient than expert-written solutions"   \cite{effibench,mercury}
+% - EffiBench: Benchmarking the Efficiency of Automatically Generated Code
+% - Mercury: A Code Efficiency Benchmark for Code Large Language Models
+%
+%   "dedicated benchmarks ... now measuring efficiency alongside correctness"   \cite{effibench,mercury,evalperf}
+% - EffiBench, Mercury (as above)
+% - Evaluating Language Models for Efficient Code Generation            (EvalPerf)
+
+% ---------------------------------------------------------------------------
+% Venues checked by web search on 2026-12-07 (all peer-reviewed, none arXiv-only)
+% ---------------------------------------------------------------------------
+% effibench   EffiBench: Benchmarking the Efficiency of Automatically Generated Code
+%             NeurIPS 2024, Datasets and Benchmarks Track
+% mercury     Mercury: A Code Efficiency Benchmark for Code Large Language Models
+%             NeurIPS 2024, Datasets and Benchmarks Track
+% evalperf    Evaluating Language Models for Efficient Code Generation
+%             COLM 2024
+% enamel      How Efficient is LLM-Generated Code? A Rigorous & High-Standard Benchmark
+%             ICLR 2025
+% ecco        ECCO: Can We Improve Model-Generated Code Efficiency Without Sacrificing Functional Correctness?
+%             EMNLP 2024 (main)
+% pie         Learning Performance-Improving Code Edits
+%             ICLR 2024 (spotlight)
+% efficoder   EffiCoder: Enhancing Code Generation in Large Language Models through Efficiency-Aware Fine-tuning
+%             ICML 2025
+% afterburner Afterburner: Reinforcement Learning Facilitates Self-Improving Code Efficiency Optimization
+%             NeurIPS 2025 (main)
+% effilearner EffiLearner: Enhancing Efficiency of Generated Code via Self-Optimization
+%             NeurIPS 2024 (main)
+% apps        Measuring Coding Challenge Competence With APPS
+%             venue NOT checked yet
+
+% ---------------------------------------------------------------------------
+% Introduction, paragraph 2 (planned claims)
+% ---------------------------------------------------------------------------
+%   "no existing method improves efficiency without sacrificing correctness"      \cite{ecco}
+%   "fine-tuning is the main route and reports gains"                            \cite{pie,efficoder,afterburner}
+%   "gains attributed to the training data"                                      \cite{efficoder}
+%   "gains attributed to the training algorithm (RL beats SFT / DPO)"            \cite{afterburner}
+
+% ---------------------------------------------------------------------------
+% Papers the teammate cites (list received 2026-12-07; not all will be used).
+% Titles, links and notes are as he gave them; none of these were checked by us.
+% ---------------------------------------------------------------------------
+% acereason   AceReason-Nemotron: Advancing Math and Code Reasoning through Reinforcement Learning
+%             https://doi.org/10.52202/085713-3685
+%             use: selecting training problems by model attempts; 0/1 reward for code correctness
+% feng        Towards Better Correctness and Efficiency in Code Generation (Feng et al.)
+%             https://doi.org/10.1609/aaai.v40i36.40327
+%             use: main reference for our efficiency reward (CPU instruction count among correct solutions, RLOO)
+% rlpf        RLPF: Reinforcement Learning from Performance Feedback for Code Generation
+%             https://arxiv.org/abs/2607.27271            (arXiv only)
+%             use: tiered reward by execution outcome (runtime failure vs wrong output)
+% passrate    Exploring Pass-Rate Reward in Reinforcement Learning for Code Generation
+%             https://arxiv.org/abs/2605.02944            (arXiv only)
+%             use: support for the correctness-only control; RLOO with all-pass vs fraction-passed reward
+% evalperf    Evaluating Language Models for Efficient Code Generation (EvalPerf)
+%             https://openreview.net/pdf?id=IBCBMeAhmC
+%             use: our efficiency benchmark (CPU instructions, DPS_norm)
+% effibench   EffiBench: Benchmarking the Efficiency of Automatically Generated Code
+%             https://doi.org/10.52202/079017-0367
+%             use: source of our training problems
+% rloo        Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs
+%             https://doi.org/10.18653/v1/2024.acl-long.662
+%             use: our RL algorithm (leave-one-out baseline)
+% lora        LoRA: Low-Rank Adaptation of Large Language Models
+%             https://openreview.net/pdf?id=nZeVKeeFYf9
+%             use: our parameter update method
+% evalplus    Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation
+%             https://doi.org/10.52202/075280-0943
+%             use: correctness evaluation reference (HumanEval+)
+
+% ---------------------------------------------------------------------------
+% Related Work as drafted (2026-12-07). Venues below were checked by web search.
+% ---------------------------------------------------------------------------
+% 2.1 Evaluating Code Efficiency:        effibench, mercury, enamel, evalperf, ecco
+% 2.2 Improving Code Efficiency:         effilearner, pie, efficoder, afterburner, feng
+% 2.3 Reinforcement Learning for Code:   coderl, ppocoder, acereason, rloo, lora
+%
+% feng        Towards Better Correctness and Efficiency in Code Generation
+%             AAAI 2026 (vol. 40, pp. 30708-30716)
+% acereason   AceReason-Nemotron: Advancing Math and Code Reasoning through Reinforcement Learning
+%             NeurIPS 2025
+% rloo        Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs
+%             ACL 2024 (long papers)
+% coderl      CodeRL: Mastering Code Generation through Pretrained Models and Deep Reinforcement Learning
+%             NeurIPS 2022
+% ppocoder    Execution-based Code Generation using Deep Reinforcement Learning
+%             TMLR 2023 (journal)
+% lora        LoRA: Low-Rank Adaptation of Large Language Models
+%             ICLR 2022 (venue from memory, not searched)
+%
+% Not used because arXiv only: rlpf, passrate.
+% Confirmed from the paper text (arXiv:2508.20124v1, read 2026-12-07): Feng et al. use C = -log(CPU instructions) and the same
+% reward as ours: pass = S_min + (C - min G)(S_max - S_min)/(max G - min G), S_min = 1, S_max = min(2, S_min + max G - min G);
+% test error 0, no entity -0.5, format error -1.5. Cited for the reward in Method 3.1 and Experimental Setup.
+
+% qwencoder   Qwen2.5-Coder Technical Report
+%             arXiv:2409.12186 (Hui et al., 2024). Checked 2026-12-07: no peer-reviewed venue found.
+%             Cited in Experimental Setup for the base model; the one arXiv-only citation, kept at the user's request.
